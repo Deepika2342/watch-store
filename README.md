@@ -13,10 +13,11 @@ watch-store/
 ├── products/        # Watch catalog, categories, brands, banners, reviews, seed command
 ├── cart/            # Shopping cart & context processor
 ├── orders/          # Orders, order items, coupons & checkout flow
-├── manage.py        # Django CLI entrypoint
-├── requirements.txt # Python dependencies
-├── package.json     # Node / Tailwind CLI dependencies
-└── .env.example     # Environment variable template (copy to .env)
+├── manage.py          # Django CLI entrypoint
+├── requirements.txt   # Python dependencies
+├── package.json       # Node / Tailwind CLI dependencies
+├── .env.example       # Environment variable template (copy to .env)
+└── DATABASE_README.md # Detailed pgAdmin / PostgreSQL backup & restore guide
 ```
 
 ---
@@ -93,6 +94,8 @@ CREATE DATABASE watch_store_db;
 psql -U postgres -c "CREATE DATABASE watch_store_db;"
 ```
 
+> **Moving existing data from your old PC?** If you want to restore your old pgAdmin database instead of starting fresh, follow **[`DATABASE_README.md`](DATABASE_README.md)** right after creating `watch_store_db` here, and then skip seeding (`seed_watches`) and `createsuperuser` below.
+
 ---
 
 ### 6. Configure Environment Variables (`.env`)
@@ -155,10 +158,15 @@ python manage.py seed_watches
 
 ### 8. Create an Admin User
 
-Create a superuser account (login uses email + password) and ensure its role is `ADMIN`:
+Create a superuser account (prompts for `Email`, `First name`, `Last name`, and `Password`, and automatically assigns the `ADMIN` role):
 
 ```powershell
 python manage.py createsuperuser
+```
+
+If you ever need to promote an existing customer account to `ADMIN` (or demote back to `USER`):
+
+```powershell
 python manage.py set_user_role your-email@example.com ADMIN
 ```
 
@@ -173,6 +181,8 @@ python manage.py runserver
 Then open in your browser:
 
 - **Storefront:** [http://127.0.0.1:8000/store/](http://127.0.0.1:8000/store/)
+- **Watch Catalog:** [http://127.0.0.1:8000/watches/](http://127.0.0.1:8000/watches/)
+- **Customer Dashboard:** [http://127.0.0.1:8000/dashboard/](http://127.0.0.1:8000/dashboard/)
 - **Custom Admin Panel:** [http://127.0.0.1:8000/admin-panel/](http://127.0.0.1:8000/admin-panel/)
 - **Django Admin:** [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
 - **Sign Up / Login:** [http://127.0.0.1:8000/accounts/login/](http://127.0.0.1:8000/accounts/login/)
@@ -196,8 +206,6 @@ python manage.py test
 
 Code and migrations are transferred via GitHub, while **database rows** and **uploaded media files** stay on the old PC:
 
-- **Database backup/restore (if you want your old users/orders/products instead of seeding fresh):**
-  - On old PC: `pg_dump -U postgres -Fc watch_store_db > watch_store.dump`
-  - On new PC: `pg_restore -U postgres -d watch_store_db watch_store.dump`
-- **Uploaded images:** If you created a `media/` folder with uploaded product/banner images on the old PC, copy the `media/` folder manually via USB/cloud to the new `watch-store/` folder.
+- **PostgreSQL / pgAdmin backup & restore:** See the step-by-step GUI and CLI instructions in **[`DATABASE_README.md`](DATABASE_README.md)**.
+- **Uploaded images:** If you have a `media/` folder with uploaded product, banner, or profile images on the old PC, copy the `media/` folder manually via USB/cloud to the new `watch-store/` folder.
 - **Google OAuth on a new PC:** Make sure your Google Cloud OAuth app includes `http://127.0.0.1:8000/accounts/google/login/callback/` (and `http://localhost:8000/accounts/google/login/callback/`) as authorized redirect URIs.
