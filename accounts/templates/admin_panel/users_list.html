@@ -1,0 +1,109 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block title %}Customers / Accounts | Watch Store Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl space-y-6">
+
+  <div>
+    <h1 class="text-lg font-semibold text-slate-900">Customers / Accounts</h1>
+    <p class="text-xs text-slate-500 mt-0.5">Manage registered customer and administrator accounts.</p>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-2xs">
+    <form method="GET" action="" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
+      <div class="sm:col-span-2">
+        <input
+          type="text"
+          name="q"
+          placeholder="Search by name or email..."
+          value="{{ search_query }}"
+          class="!mt-0 !text-xs !py-2 !px-3 !rounded-lg !border-slate-200"
+        >
+      </div>
+      <div>
+        <select name="role" class="!mt-0 !text-xs !py-2 !px-3 !rounded-lg !border-slate-200" onchange="this.form.submit()">
+          <option value="">All Roles</option>
+          <option value="ADMIN" {% if selected_role == 'ADMIN' %}selected{% endif %}>Administrators</option>
+          <option value="USER" {% if selected_role == 'USER' %}selected{% endif %}>Customers (USER)</option>
+        </select>
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="flex-1 rounded-lg bg-[#142334] py-2 text-xs font-semibold text-white hover:bg-[#1c2b3b] transition">Filter</button>
+        <a href="{% url 'admin_users' %}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50 transition">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Users Table -->
+  <div class="rounded-xl bg-white border border-slate-200 overflow-hidden shadow-2xs">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">User</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Phone</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Role</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Status</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Joined</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider text-right">Change Role</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for u in users %}
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-3">
+                  <div class="h-8 w-8 rounded-full bg-[#142334] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                    {{ u.first_name|first|upper|default:"U" }}
+                  </div>
+                  <div>
+                    <p class="font-medium text-slate-900">{{ u.get_full_name|default:"Watch Customer" }}</p>
+                    <p class="text-[11px] text-slate-500 font-mono">{{ u.email }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-slate-600">{{ u.phone_number|default:"Not provided" }}</td>
+              <td class="py-3 px-4">
+                {% if u.role == 'ADMIN' %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">ADMIN</span>
+                {% else %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">USER</span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-4">
+                {% if u.is_active %}
+                  <span class="text-emerald-600 font-semibold">● Active</span>
+                {% else %}
+                  <span class="text-rose-600 font-semibold">● Inactive</span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-4 text-slate-500">{{ u.date_joined|date:"M d, Y" }}</td>
+              <td class="py-3 px-4 text-right">
+                {% if u != user %}
+                  <form method="POST" action="{% url 'admin_toggle_user_role' u.id %}" class="inline-flex items-center gap-1.5">
+                    {% csrf_token %}
+                    <select name="role" class="!mt-0 !text-[11px] !py-1 !px-2 !rounded-md !border-slate-200 w-28">
+                      <option value="USER" {% if u.role == 'USER' %}selected{% endif %}>Set USER</option>
+                      <option value="ADMIN" {% if u.role == 'ADMIN' %}selected{% endif %}>Set ADMIN</option>
+                    </select>
+                    <button type="submit" class="px-2.5 py-1 rounded-md bg-[#142334] text-white hover:bg-[#1c2b3b] transition font-medium text-[11px]">Save</button>
+                  </form>
+                {% else %}
+                  <span class="text-[11px] text-slate-400 italic">Current User</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-500">No users found.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

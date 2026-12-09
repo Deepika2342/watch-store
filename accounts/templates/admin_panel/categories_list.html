@@ -1,0 +1,66 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block title %}Watch Categories | Watch Store Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl space-y-6">
+
+  <div>
+    <h1 class="text-lg font-semibold text-slate-900">Watch Categories & Brands</h1>
+    <p class="text-xs text-slate-500 mt-0.5">Organize watch categories and brands across the store.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Categories -->
+    <div class="rounded-xl bg-white border border-slate-200 p-6 space-y-4 shadow-2xs">
+      <h2 class="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-3">Watch Categories</h2>
+
+      <form method="POST" action="" class="flex gap-2">
+        {% csrf_token %}
+        <input type="text" name="category_name" placeholder="New Category (e.g. Tourbillon)" required class="!mt-0 !text-xs !py-2 !px-3 !rounded-lg !border-slate-200 flex-1">
+        <select name="gender_target" class="!mt-0 !text-xs !py-2 !px-2.5 !rounded-lg !border-slate-200 w-28">
+          <option value="UNISEX">Unisex</option>
+          <option value="MEN">Men</option>
+          <option value="WOMEN">Women</option>
+        </select>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-[#142334] text-white text-xs font-semibold hover:bg-[#1c2b3b] transition">Add</button>
+      </form>
+
+      <ul class="divide-y divide-slate-100 text-xs">
+        {% for c in categories %}
+          <li class="py-3 flex items-center justify-between">
+            <span class="font-medium text-slate-900">{{ c.name }}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-700 font-medium">{{ c.get_gender_target_display }}</span>
+          </li>
+        {% empty %}
+          <li class="py-4 text-slate-500 text-center">No categories found.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Brands -->
+    <div class="rounded-xl bg-white border border-slate-200 p-6 space-y-4 shadow-2xs">
+      <h2 class="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-3">Watch Brands</h2>
+
+      <ul class="divide-y divide-slate-100 text-xs">
+        {% for b in brands %}
+          <li class="py-3 flex items-center justify-between">
+            <div>
+              <p class="font-medium text-slate-900">{{ b.name }}</p>
+              <p class="text-[11px] text-slate-500">{{ b.country_of_origin }}</p>
+            </div>
+            {% if b.is_featured %}
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] bg-emerald-100 text-emerald-700 font-medium">Featured</span>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="py-4 text-slate-500 text-center">No brands found.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

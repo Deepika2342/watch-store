@@ -1,0 +1,123 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block title %}Products | Watch Store Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl space-y-6">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-lg font-semibold text-slate-900">Products</h1>
+      <p class="text-xs text-slate-500 mt-0.5">Manage watches, stock levels, specifications, and active status.</p>
+    </div>
+    <a href="{% url 'admin_add_product' %}" class="inline-flex items-center gap-2 rounded-lg bg-[#142334] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1c2b3b] transition">
+      <span>+ Add Watch</span>
+    </a>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-2xs">
+    <form method="GET" action="" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
+      <input
+        type="text"
+        name="q"
+        placeholder="Search by title, SKU, brand..."
+        value="{{ search_query }}"
+        class="!mt-0 !text-xs !py-2 !px-3 !rounded-lg !border-slate-200 text-slate-800"
+      >
+      <select name="gender" class="!mt-0 !text-xs !py-2 !px-3 !rounded-lg !border-slate-200 text-slate-800" onchange="this.form.submit()">
+        <option value="">All Genders</option>
+        <option value="MEN" {% if selected_gender == 'MEN' %}selected{% endif %}>Men</option>
+        <option value="WOMEN" {% if selected_gender == 'WOMEN' %}selected{% endif %}>Women</option>
+        <option value="UNISEX" {% if selected_gender == 'UNISEX' %}selected{% endif %}>Unisex</option>
+      </select>
+      <select name="stock" class="!mt-0 !text-xs !py-2 !px-3 !rounded-lg !border-slate-200 text-slate-800" onchange="this.form.submit()">
+        <option value="">All Stock Levels</option>
+        <option value="low" {% if selected_stock == 'low' %}selected{% endif %}>Low Stock (≤ 5)</option>
+        <option value="out" {% if selected_stock == 'out' %}selected{% endif %}>Out of Stock (0)</option>
+      </select>
+      <div class="flex gap-2">
+        <button type="submit" class="flex-1 rounded-lg bg-[#142334] py-2 text-xs font-semibold text-white hover:bg-[#1c2b3b] transition">Filter</button>
+        <a href="{% url 'admin_products' %}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50 transition">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Watches Table -->
+  <div class="rounded-xl bg-white border border-slate-200 overflow-hidden shadow-2xs">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Watch</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">SKU</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Brand</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Movement</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Price</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Stock</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Status</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for p in products %}
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-3">
+                  <div class="h-10 w-10 rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
+                    {% if p.primary_image_url %}
+                      <img src="{{ p.primary_image_url }}" alt="{{ p.title }}" class="h-full w-full object-cover">
+                    {% endif %}
+                  </div>
+                  <div>
+                    <a href="{{ p.get_absolute_url }}" target="_blank" class="font-semibold text-slate-900 hover:underline truncate max-w-xs block">
+                      {{ p.title }}
+                    </a>
+                    <span class="text-[11px] text-slate-500">{{ p.get_gender_display }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-4 font-mono text-slate-500">{{ p.sku }}</td>
+              <td class="py-3 px-4 text-slate-700 font-medium">{{ p.brand.name }}</td>
+              <td class="py-3 px-4 text-slate-600">{{ p.get_movement_type_display }}</td>
+              <td class="py-3 px-4 font-semibold text-slate-900">
+                ₹{{ p.price|floatformat:2 }}
+                {% if p.has_discount %}
+                  <span class="text-[11px] text-emerald-600 block font-normal">Sale: ₹{{ p.discount_price|floatformat:2 }}</span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-4">
+                {% if p.stock_quantity == 0 %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-100 text-rose-700">0 Out</span>
+                {% elif p.stock_quantity <= 5 %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-700">{{ p.stock_quantity }} Low</span>
+                {% else %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">{{ p.stock_quantity }} In Stock</span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-4">
+                {% if p.is_active %}
+                  <span class="text-[11px] text-emerald-600 font-semibold">● Active</span>
+                {% else %}
+                  <span class="text-[11px] text-slate-400 font-semibold">● Inactive</span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <a href="{% url 'admin_edit_product' p.id %}" class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition font-medium">Edit</a>
+                  <a href="{% url 'admin_delete_product' p.id %}" onclick="return confirm('Are you sure you want to delete {{ p.title }}?');" class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-600 hover:bg-rose-100 transition font-medium">Delete</a>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8" class="py-8 text-center text-slate-500">No watches found.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

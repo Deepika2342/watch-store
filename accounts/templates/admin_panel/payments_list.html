@@ -1,0 +1,118 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block title %}Payments | Watch Store Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl space-y-6">
+
+  <div>
+    <h1 class="text-lg font-semibold text-slate-900">Payments</h1>
+    <p class="text-xs text-slate-500 mt-0.5">Track order payment transactions, methods, and update payment status.</p>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+      <p class="text-2xl font-bold text-emerald-700">₹{{ paid_total|floatformat:2 }}</p>
+      <p class="text-xs text-slate-500 mt-1">Collected (Paid)</p>
+    </div>
+    <div class="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+      <p class="text-2xl font-bold text-orange-600">₹{{ pending_total|floatformat:2 }}</p>
+      <p class="text-xs text-slate-500 mt-1">Pending Collection</p>
+    </div>
+    <div class="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+      <p class="text-2xl font-bold text-rose-600">{{ failed_count }}</p>
+      <p class="text-xs text-slate-500 mt-1">Failed Payments</p>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-2xs">
+    <form method="GET" action="" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
+      <input
+        type="text"
+        name="q"
+        placeholder="Search by order #, name, email..."
+        value="{{ search_query }}"
+        class="!mt-0 !text-xs !py-2 !px-3 !rounded-lg !border-slate-200"
+      >
+      <select name="payment_method" class="!mt-0 !text-xs !py-2 !px-3 !rounded-lg !border-slate-200" onchange="this.form.submit()">
+        <option value="">All Payment Methods</option>
+        {% for code, label in payment_method_choices %}
+          <option value="{{ code }}" {% if selected_payment_method == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="payment_status" class="!mt-0 !text-xs !py-2 !px-3 !rounded-lg !border-slate-200" onchange="this.form.submit()">
+        <option value="">All Payment Statuses</option>
+        {% for code, label in payment_status_choices %}
+          <option value="{{ code }}" {% if selected_payment_status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <div class="flex gap-2">
+        <button type="submit" class="flex-1 rounded-lg bg-[#142334] py-2 text-xs font-semibold text-white hover:bg-[#1c2b3b] transition">Filter</button>
+        <a href="{% url 'admin_payments' %}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50 transition">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Payments Table -->
+  <div class="rounded-xl bg-white border border-slate-200 overflow-hidden shadow-2xs">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Order</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Customer</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Method</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Amount</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Payment Status</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider text-right">Update</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for o in orders %}
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4">
+                <span class="font-mono font-semibold text-slate-900">#{{ o.order_number }}</span>
+                <span class="text-[11px] text-slate-400 block">{{ o.created_at|date:"M d, Y" }}</span>
+              </td>
+              <td class="py-3 px-4">
+                <p class="font-medium text-slate-900">{{ o.customer_name }}</p>
+                <p class="text-[11px] text-slate-500">{{ o.customer_email }}</p>
+              </td>
+              <td class="py-3 px-4 text-slate-700">{{ o.get_payment_method_display }}</td>
+              <td class="py-3 px-4 font-semibold text-slate-900">₹{{ o.total_amount|floatformat:2 }}</td>
+              <td class="py-3 px-4">
+                {% if o.payment_status == 'PAID' %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">Paid</span>
+                {% elif o.payment_status == 'FAILED' %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-100 text-rose-700">Failed</span>
+                {% else %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-orange-100 text-orange-700">Pending</span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-4 text-right">
+                <form method="POST" action="" class="inline-flex items-center gap-1.5">
+                  {% csrf_token %}
+                  <input type="hidden" name="order_id" value="{{ o.id }}">
+                  <select name="payment_status" class="!mt-0 !text-[11px] !py-1 !px-2 !rounded-md !border-slate-200 w-28">
+                    {% for code, label in payment_status_choices %}
+                      <option value="{{ code }}" {% if o.payment_status == code %}selected{% endif %}>{{ code }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="px-2.5 py-1 rounded-md bg-[#142334] text-white font-medium hover:bg-[#1c2b3b] transition text-[11px]">Save</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-500">No payment records found.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

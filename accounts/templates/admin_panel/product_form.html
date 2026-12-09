@@ -1,0 +1,166 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block title %}{% if product %}Edit Watch: {{ product.title }}{% else %}Add Watch{% endif %} | Watch Store Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl space-y-6">
+
+  <div>
+    <a href="{% url 'admin_products' %}" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
+      ← Back to Products
+    </a>
+  </div>
+
+  <div class="rounded-xl bg-white border border-slate-200 p-6 sm:p-8 shadow-2xs">
+    <div class="border-b border-slate-200 pb-4 mb-6">
+      <h1 class="text-lg font-semibold text-slate-900">
+        {% if product %}Edit Watch: {{ product.title }}{% else %}Add New Watch{% endif %}
+      </h1>
+      <p class="text-xs text-slate-500 mt-1">Fill in technical specifications, pricing, stock, and image URL.</p>
+    </div>
+
+    <form method="POST" action="" class="space-y-6">
+      {% csrf_token %}
+
+      <div class="space-y-4">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">1. Basic Identification</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Watch Title *</label>
+            <input type="text" name="title" value="{{ product.title|default:'' }}" required class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">SKU / Model Number *</label>
+            <input type="text" name="sku" value="{{ product.sku|default:'' }}" required class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200 font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Brand *</label>
+            <select name="brand_id" required class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+              <option value="">Select Brand</option>
+              {% for b in brands %}
+                <option value="{{ b.id }}" {% if product.brand_id == b.id %}selected{% endif %}>{{ b.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Category</label>
+            <select name="category_id" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+              <option value="">Select Category</option>
+              {% for c in categories %}
+                <option value="{{ c.id }}" {% if product.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Target Gender *</label>
+            <select name="gender" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+              <option value="MEN" {% if product.gender == 'MEN' %}selected{% endif %}>Men</option>
+              <option value="WOMEN" {% if product.gender == 'WOMEN' %}selected{% endif %}>Women</option>
+              <option value="UNISEX" {% if product.gender == 'UNISEX' %}selected{% endif %}>Unisex</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">2. Pricing & Stock</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Standard Price (₹) *</label>
+            <input type="number" step="0.01" name="price" value="{{ product.price|default:'' }}" required class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Discounted Sale Price (₹)</label>
+            <input type="number" step="0.01" name="discount_price" value="{{ product.discount_price|default:'' }}" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Stock Quantity *</label>
+            <input type="number" name="stock_quantity" value="{{ product.stock_quantity|default:10 }}" required class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">3. Watch Specifications</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Movement Type</label>
+            <select name="movement_type" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+              {% for code, label in movement_choices %}
+                <option value="{{ code }}" {% if product.movement_type == code %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Case Diameter (mm)</label>
+            <input type="number" step="0.1" name="case_diameter_mm" value="{{ product.case_diameter_mm|default:40.0 }}" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Case Material</label>
+            <input type="text" name="case_material" value="{{ product.case_material|default:'316L Stainless Steel' }}" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Dial Color</label>
+            <input type="text" name="dial_color" value="{{ product.dial_color|default:'Black' }}" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Strap Material</label>
+            <input type="text" name="strap_material" value="{{ product.strap_material|default:'Genuine Leather' }}" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Water Resistance (ATM)</label>
+            <input type="number" name="water_resistance_atm" value="{{ product.water_resistance_atm|default:5 }}" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-medium text-slate-700 mb-1">Glass / Crystal</label>
+            <input type="text" name="glass_material" value="{{ product.glass_material|default:'Sapphire Crystal' }}" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">4. Media & Description</h3>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Primary Image URL</label>
+          <input type="url" name="image_url" value="{{ product.primary_image_url|default:'' }}" placeholder="https://images.unsplash.com/..." class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Short Description</label>
+          <input type="text" name="short_description" value="{{ product.short_description|default:'' }}" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Complete Description</label>
+          <textarea name="description" rows="4" class="!text-xs !py-2 !px-3 !rounded-lg !border-slate-200">{{ product.description|default:'' }}</textarea>
+        </div>
+
+        <div class="flex flex-wrap gap-6 pt-2">
+          <label class="flex items-center gap-2 text-xs text-slate-700">
+            <input type="checkbox" name="is_featured" value="1" {% if product.is_featured %}checked{% endif %} class="rounded border-slate-300">
+            <span>Featured on Homepage</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-slate-700">
+            <input type="checkbox" name="is_new_arrival" value="1" {% if product.is_new_arrival %}checked{% endif %} class="rounded border-slate-300">
+            <span>Mark as New Arrival</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-slate-700">
+            <input type="checkbox" name="is_active" value="1" {% if product.is_active or not product %}checked{% endif %} class="rounded border-slate-300">
+            <span>Active in Storefront</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-slate-200 flex justify-end gap-3">
+        <a href="{% url 'admin_products' %}" class="rounded-lg border border-slate-200 px-5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 transition">Cancel</a>
+        <button type="submit" class="rounded-lg bg-[#142334] px-6 py-2 text-xs font-semibold text-white hover:bg-[#1c2b3b] transition">
+          {% if product %}Update Watch{% else %}Save Watch{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

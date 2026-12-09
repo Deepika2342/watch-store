@@ -1,0 +1,124 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block title %}Orders | Watch Store Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl space-y-6">
+
+  <div>
+    <h1 class="text-lg font-semibold text-slate-900">Orders</h1>
+    <p class="text-xs text-slate-500 mt-0.5">Review customer orders, payment status, and update delivery statuses.</p>
+  </div>
+
+  <!-- Filter & Search Bar -->
+  <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-2xs">
+    <form method="GET" action="" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
+      <div class="sm:col-span-2">
+        <input
+          type="text"
+          name="q"
+          placeholder="Search by order #, customer name, email, or phone..."
+          value="{{ search_query }}"
+          class="!mt-0 !text-xs !py-2 !px-3 !rounded-lg !border-slate-200"
+        >
+      </div>
+      <div>
+        <select name="status" class="!mt-0 !text-xs !py-2 !px-3 !rounded-lg !border-slate-200" onchange="this.form.submit()">
+          <option value="">All Statuses</option>
+          {% for code, label in status_choices %}
+            <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="flex-1 rounded-lg bg-[#142334] py-2 text-xs font-semibold text-white hover:bg-[#1c2b3b] transition">Filter</button>
+        <a href="{% url 'admin_orders' %}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50 transition">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="rounded-xl bg-white border border-slate-200 overflow-hidden shadow-2xs">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Order</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Customer</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Items</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Total</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Payment</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Status</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider text-right">Update</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for o in orders %}
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4">
+                <span class="font-mono font-semibold text-slate-900">#{{ o.order_number }}</span>
+                <span class="text-[11px] text-slate-400 block mt-0.5">{{ o.created_at|date:"M d, Y • H:i" }}</span>
+              </td>
+              <td class="py-3 px-4">
+                <p class="font-medium text-slate-900">{{ o.customer_name }}</p>
+                <p class="text-[11px] text-slate-500">{{ o.customer_email }}</p>
+                <p class="text-[11px] text-slate-400">{{ o.customer_phone }}</p>
+              </td>
+              <td class="py-3 px-4">
+                <ul class="space-y-0.5">
+                  {% for item in o.items.all %}
+                    <li class="text-slate-700">
+                      <span class="font-semibold">{{ item.quantity }}x</span> {{ item.product_title_snapshot }}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </td>
+              <td class="py-3 px-4 font-semibold text-slate-900">₹{{ o.total_amount|floatformat:2 }}</td>
+              <td class="py-3 px-4">
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium">{{ o.get_payment_method_display }}</span>
+                <span class="text-[11px] block mt-0.5 {% if o.payment_status == 'PAID' %}text-emerald-600{% else %}text-orange-600{% endif %} font-medium">
+                  {{ o.get_payment_status_display }}
+                </span>
+              </td>
+              <td class="py-3 px-4">
+                {% if o.status == 'DELIVERED' %}
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">Delivered</span>
+                {% elif o.status == 'SHIPPED' %}
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-100 text-blue-700">Shipped</span>
+                {% elif o.status == 'PROCESSING' %}
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-100 text-amber-700">Processing</span>
+                {% elif o.status == 'CANCELLED' %}
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-100 text-rose-700">Cancelled</span>
+                {% else %}
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-orange-100 text-orange-700">Pending</span>
+                {% endif %}
+                {% if o.tracking_number %}
+                  <span class="text-[11px] text-slate-400 font-mono block mt-1">Track: {{ o.tracking_number }}</span>
+                {% endif %}
+              </td>
+              <td class="py-3 px-4 text-right">
+                <form method="POST" action="{% url 'admin_update_order_status' o.id %}" class="inline-flex items-center gap-1.5">
+                  {% csrf_token %}
+                  <select name="status" class="!mt-0 !text-[11px] !py-1 !px-2 !rounded-md !border-slate-200 w-28">
+                    {% for code, label in status_choices %}
+                      <option value="{{ code }}" {% if o.status == code %}selected{% endif %}>{{ code }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="px-2.5 py-1 rounded-md bg-[#142334] text-white font-medium hover:bg-[#1c2b3b] transition text-[11px]">
+                    Update
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="py-8 text-center text-slate-500">No orders found.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

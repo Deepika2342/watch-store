@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Enter Login OTP | Watch Store{% endblock %}
+
+{% block content %}
+<section class="min-h-[calc(100vh-130px)] bg-slate-50 px-4 py-10 sm:py-14 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-3xl bg-white p-8 sm:p-10 shadow-xl border border-slate-100">
+        <div class="mb-6 text-center">
+            <span
+                class="inline-block rounded-lg bg-slate-950 px-3 py-1 text-xs font-semibold tracking-wider text-amber-400 mb-3">LOGIN
+                OTP</span>
+            <h1 class="text-3xl font-bold tracking-tight text-slate-900">Enter Sign-in Code</h1>
+            <p class="mt-2 text-sm text-slate-500">
+                We've sent a 6-digit OTP code to:
+            </p>
+            <p class="mt-1 font-semibold text-slate-800 break-all">
+                {{ email|default:phone }}
+            </p>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'account_confirm_login_code' %}" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="verify">
+
+            <div>
+                <label for="id_code" class="mb-1.5 block text-sm font-medium text-slate-700">
+                    6-Digit OTP Code
+                </label>
+                <input type="text" name="code" id="id_code" maxlength="10" required autofocus placeholder="e.g. 123456"
+                    class="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-2xl font-bold tracking-widest text-slate-900 placeholder:text-slate-300 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    value="{{ verify_form.code.value|default:'' }}">
+
+                {% if verify_form.code.errors %}
+                {% for error in verify_form.code.errors %}
+                <p class="mt-1.5 text-sm text-red-600 text-center">{{ error }}</p>
+                {% endfor %}
+                {% endif %}
+            </div>
+
+            <button type="submit"
+                class="w-full rounded-xl bg-slate-950 px-4 py-3.5 font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
+                Sign In
+            </button>
+        </form>
+
+        <div class="mt-6 flex items-center justify-between text-sm border-t border-slate-100 pt-5">
+            {% if can_resend %}
+            <form method="post" action="{% url 'account_confirm_login_code' %}" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="resend">
+                <button type="submit" class="font-medium text-amber-600 hover:text-amber-700 transition">
+                    Resend OTP
+                </button>
+            </form>
+            {% else %}
+            <span class="text-xs text-slate-400">Please wait before requesting another code</span>
+            {% endif %}
+
+            <a href="{% url 'account_login' %}" class="font-medium text-slate-500 hover:text-slate-800 transition">
+                Use password instead
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

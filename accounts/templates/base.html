@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}TimeCraft | Watch Store{% endblock %}</title>
+
+    {% load static %}
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Application CSS -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    {% if static_output_css_exists %}
+        <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    {% endif %}
+
+    <!-- Dashboard Animation Styles -->
+    <style>
+        @keyframes dashboardGlow {
+            0%, 100% {
+                opacity: 0.15;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.4;
+                transform: scale(1.15);
+            }
+        }
+
+        @keyframes dashboardFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        @keyframes dashboardText {
+            0%, 100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            50% {
+                opacity: 0.85;
+                transform: translateY(-2px);
+            }
+        }
+
+        @keyframes dashboardShimmer {
+            0% {
+                background-position: -200% center;
+            }
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        .dashboard-glow {
+            animation: dashboardGlow 2s ease-in-out infinite;
+        }
+
+        .dashboard-float {
+            animation: dashboardFloat 2s ease-in-out infinite;
+        }
+
+        .dashboard-heading {
+            animation: dashboardText 2s ease-in-out infinite;
+        }
+
+        .dashboard-shimmer {
+            background: linear-gradient(
+                90deg,
+                #fbbf24 0%,
+                #fde68a 40%,
+                #f59e0b 60%,
+                #fbbf24 100%
+            );
+            background-size: 200% auto;
+            animation: dashboardShimmer 2s linear infinite;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .dashboard-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .dashboard-glow,
+            .dashboard-float,
+            .dashboard-heading,
+            .dashboard-shimmer {
+                animation: none !important;
+            }
+
+            .dashboard-card {
+                transition: none !important;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans antialiased">
+
+    <!-- Navbar -->
+    {% include "includes/navbar.html" %}
+
+    <!-- Main Content -->
+    <main class="flex-1">
+
+        <!-- Django Messages -->
+        {% if messages %}
+            <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+                {% for message in messages %}
+                    <div class="mb-3 flex items-center justify-between rounded-xl p-4 text-sm font-medium shadow-sm
+                        {% if message.tags == 'error' %}
+                            bg-red-50 text-red-800 border border-red-200
+                        {% elif message.tags == 'success' %}
+                            bg-emerald-50 text-emerald-800 border border-emerald-200
+                        {% else %}
+                            bg-amber-50 text-amber-800 border border-amber-200
+                        {% endif %}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <!-- Footer -->
+    {% include "includes/footer.html" %}
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

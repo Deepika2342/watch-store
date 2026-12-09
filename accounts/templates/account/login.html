@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+
+{% block title %}Sign in | Watch Store{% endblock %}
+
+{% block content %}
+<section class="min-h-[calc(100vh-130px)] bg-slate-50 px-4 py-10 sm:py-14 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-3xl bg-white p-8 sm:p-10 shadow-xl border border-slate-100">
+        <div class="mb-6 text-center">
+            <span class="inline-block rounded-lg bg-slate-950 px-3 py-1 text-xs font-semibold tracking-wider text-amber-400 mb-3">TC</span>
+            <h1 class="text-3xl font-bold tracking-tight text-slate-900">Welcome back</h1>
+            <p class="mt-2 text-sm text-slate-500">Sign in to your Watch Store account</p>
+        </div>
+
+        <!-- Google sign-in -->
+        <a href="{% provider_login_url 'google' %}"
+           class="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400">
+            <svg class="h-5 w-5" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5h6.6c3.9-3.6 6.1-8.8 6.1-14.7z"/>
+                <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.6 16 44 24 44z"/>
+                <path fill="#FBBC05" d="M12.6 27.8a12 12 0 0 1 0-7.6V15H5.8a20 20 0 0 0 0 18z"/>
+                <path fill="#5e2b2b" d="M24 12c3 0 5.7 1 7.8 3l5.8-5.8C34.1 5.9 29.5 4 24 4 16 4 9.2 8.4 5.8 15l6.8 5.2C14.2 15.6 18.7 12 24 12z"/>
+            </svg>
+            Continue with Google
+        </a>
+
+        <div class="my-6 flex items-center gap-4">
+            <div class="h-px flex-1 bg-slate-200"></div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Or with email
+            </span>
+            <div class="h-px flex-1 bg-slate-200"></div>
+        </div>
+
+        <form method="post" action="{% url 'account_login' %}" class="space-y-4">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}"
+                           class="mb-1.5 block text-sm font-medium text-slate-700">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit"
+                    class="w-full rounded-xl bg-slate-950 px-4 py-3.5 font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
+                Sign in
+            </button>
+        </form>
+
+        <div class="my-5 flex items-center gap-4">
+            <div class="h-px flex-1 bg-slate-200"></div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Or passwordless
+            </span>
+            <div class="h-px flex-1 bg-slate-200"></div>
+        </div>
+
+        <a href="{% url 'account_request_login_code' %}"
+           class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400">
+            <svg class="h-5 w-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+            </svg>
+            Sign in with Email OTP Code
+        </a>
+
+        <div class="mt-6 flex items-center justify-between text-sm">
+            <a href="{% url 'account_reset_password' %}"
+               class="font-medium text-amber-600 hover:text-amber-700">
+                Forgot password?
+            </a>
+            <a href="{% url 'account_signup' %}"
+               class="font-semibold text-blue-700 hover:text-blue-900">
+                Create account
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

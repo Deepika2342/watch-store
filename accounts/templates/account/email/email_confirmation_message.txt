@@ -1,0 +1,16 @@
+Hello {{ user.first_name|default:user.email }},
+
+A request has been made to verify your email address for Watch Store.
+
+Your 6-digit email verification OTP code is:
+
+{{ code }}
+
+Please enter this code in your browser window to complete the verification.
+This code is valid for 10 minutes.
+
+If you did not request this, please ignore this email.
+
+Best regards,
+The Watch Store Team
+

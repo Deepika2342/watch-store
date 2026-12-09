@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.brand.name }} {{ product.title }} | TimeCraft{% endblock %}
+
+{% block content %}
+<div class="bg-white border-b border-slate-200">
+  <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+    <nav class="flex items-center gap-2 text-xs text-slate-500">
+      <a href="{% url 'products:home' %}" class="hover:text-slate-900 transition">Home</a>
+      <span>/</span>
+      <a href="{% url 'products:product_list' %}" class="hover:text-slate-900 transition">Watches</a>
+      <span>/</span>
+      <a href="{% if product.gender == 'MEN' %}{% url 'products:men_watches' %}{% else %}{% url 'products:women_watches' %}{% endif %}" class="hover:text-slate-900 transition">
+        {{ product.get_gender_display }}'s
+      </a>
+      <span>/</span>
+      <span class="text-slate-900 font-semibold truncate">{{ product.title }}</span>
+    </nav>
+  </div>
+</div>
+
+<main class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+    
+    <!-- Left Column: Image Gallery -->
+    <div class="lg:col-span-7 space-y-4">
+      
+      <!-- Main Featured Image -->
+      <div class="relative aspect-square w-full rounded-3xl overflow-hidden bg-slate-100 border border-slate-200 shadow-xs">
+        <img 
+          id="main-product-image"
+          src="{{ product.primary_image_url }}" 
+          alt="{{ product.title }}" 
+          class="h-full w-full object-cover object-center transition duration-300"
+        >
+        {% if product.has_discount %}
+          <div class="absolute top-4 left-4 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-950 shadow-md">
+            Save {{ product.discount_percentage }}%
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Gallery Thumbnails -->
+      {% if product.images.all|length > 1 %}
+        <div class="flex gap-3 overflow-x-auto pb-2">
+          {% for img in product.images.all %}
+            <button 
+              type="button" 
+              onclick="document.getElementById('main-product-image').src = '{{ img.url }}'" 
+              class="relative h-20 w-20 shrink-0 rounded-xl overflow-hidden border-2 border-slate-200 hover:border-amber-500 focus:border-amber-500 transition"
+            >
+              <img src="{{ img.url }}" alt="{{ product.title }}" class="h-full w-full object-cover">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+    </div>
+
+    <!-- Right Column: Product Information & Purchase Form -->
+    <div class="lg:col-span-5 flex flex-col space-y-6">
+      
+      <!-- Brand & SKU -->
+      <div>
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-extrabold uppercase tracking-widest text-amber-600">{{ product.brand.name }}</span>
+          <span class="text-slate-400 font-mono">SKU: {{ product.sku }}</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-snug">
+          {{ product.title }}
+        </h1>
+      </div>
+
+      <!-- Rating & Department Badges -->
+      <div class="flex items-center gap-3 text-xs">
+        <div class="flex items-center text-amber-500">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+          <span class="ml-1 font-bold text-slate-900">{{ product.average_rating }}</span>
+        </div>
+        <span class="text-slate-300">•</span>
+        <span class="text-slate-500 font-medium">{{ product.total_reviews }} review{{ product.total_reviews|pluralize }}</span>
+        <span class="text-slate-300">•</span>
+        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold uppercase tracking-wider text-slate-700 text-[10px]">
+          {{ product.get_gender_display }}'s Edition
+        </span>
+      </div>
+
+      <!-- Pricing -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5">
+        <div class="flex items-baseline gap-3">
+          {% if product.has_discount %}
+            <span class="text-3xl font-extrabold text-slate-950">₹{{ product.discount_price|floatformat:2 }}</span>
+            <span class="text-lg text-slate-400 line-through">₹{{ product.price|floatformat:2 }}</span>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+              Save ₹{{ product.price|floatformat:0 }}
+            </span>
+          {% else %}
+            <span class="text-3xl font-extrabold text-slate-950">₹{{ product.price|floatformat:2 }}</span>
+          {% endif %}
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1">Inclusive of all duties, taxes, and insured global delivery.</p>
+      </div>
+
+      <!-- Stock Status -->
+      <div>
+        {% if product.stock_quantity > 0 %}
+          <div class="flex items-center gap-2 text-xs font-bold text-emerald-700">
+            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>In Stock — Ready for expedited delivery</span>
+            {% if product.stock_quantity < 5 %}
+              <span class="text-rose-600 font-semibold">(Only {{ product.stock_quantity }} units left)</span>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="flex items-center gap-2 text-xs font-bold text-rose-700">
+            <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+            <span>Currently Out of Stock</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Add to Bag Form -->
+      <form action="{% url 'cart:add_to_cart' product.id %}" method="POST" class="space-y-4">
+        {% csrf_token %}
+        <div class="flex items-center gap-4">
+          <div class="flex items-center rounded-xl border border-slate-300 bg-white">
+            <button 
+              type="button" 
+              onclick="const q = document.getElementById('qty-input'); if(q.value > 1) q.value--;"
+              class="px-3.5 py-2.5 text-slate-600 hover:text-slate-950 font-bold"
+            >
+              -
+            </button>
+            <input 
+              type="number" 
+              name="quantity" 
+              id="qty-input" 
+              value="1" 
+              min="1" 
+              max="{{ product.stock_quantity }}" 
+              class="!w-12 !border-0 !p-0 !text-center !font-bold !text-slate-950 focus:!ring-0"
+              readonly
+            >
+            <button 
+              type="button" 
+              onclick="const q = document.getElementById('qty-input'); if(q.value < {{ product.stock_quantity }}) q.value++;"
+              class="px-3.5 py-2.5 text-slate-600 hover:text-slate-950 font-bold"
+            >
+              +
+            </button>
+          </div>
+
+          <button 
+            type="submit" 
+            {% if product.stock_quantity <= 0 %}disabled{% endif %}
+            class="flex-1 rounded-xl bg-slate-950 py-3.5 px-6 text-sm font-bold text-amber-400 hover:bg-slate-800 disabled:bg-slate-300 disabled:text-slate-500 transition shadow-lg flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+            </svg>
+            <span>Add to Shopping Bag</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Short Description -->
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        {{ product.short_description|default:product.description }}
+      </p>
+
+      <!-- Technical Specifications Grid -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-slate-900 border-b border-slate-100 pb-2">
+          Horological Specifications
+        </h3>
+
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+          <div>
+            <dt class="text-slate-400 font-medium">Movement</dt>
+            <dd class="font-bold text-slate-900 mt-0.5">{{ product.get_movement_type_display }}</dd>
+          </div>
+          <div>
+            <dt class="text-slate-400 font-medium">Case Diameter</dt>
+            <dd class="font-bold text-slate-900 mt-0.5">{{ product.case_diameter_mm }} mm</dd>
+          </div>
+          <div>
+            <dt class="text-slate-400 font-medium">Case Material</dt>
+            <dd class="font-bold text-slate-900 mt-0.5">{{ product.case_material }}</dd>
+          </div>
+          <div>
+            <dt class="text-slate-400 font-medium">Dial Color</dt>
+            <dd class="font-bold text-slate-900 mt-0.5">{{ product.dial_color }}</dd>
+          </div>
+          <div>
+            <dt class="text-slate-400 font-medium">Strap Material</dt>
+            <dd class="font-bold text-slate-900 mt-0.5">{{ product.strap_material }}</dd>
+          </div>
+          <div>
+            <dt class="text-slate-400 font-medium">Water Resistance</dt>
+            <dd class="font-bold text-slate-900 mt-0.5">{{ product.water_resistance_atm }} ATM ({{ product.water_resistance_atm|stringformat:"d"|add:"0" }}m)</dd>
+          </div>
+          <div class="col-span-2">
+            <dt class="text-slate-400 font-medium">Crystal / Glass</dt>
+            <dd class="font-bold text-slate-900 mt-0.5">{{ product.glass_material }}</dd>
+          </div>
+        </dl>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Extended Description & Reviews Tabs -->
+  <section class="mt-16 border-t border-slate-200 pt-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      
+      <!-- Detailed Story -->
+      <div class="lg:col-span-7 space-y-4">
+        <h2 class="text-lg font-bold text-slate-950">About the Timepiece</h2>
+        <div class="prose prose-slate text-xs sm:text-sm text-slate-600 leading-relaxed">
+          <p>{{ product.description }}</p>
+        </div>
+      </div>
+
+      <!-- Customer Reviews & Submission -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <h2 class="text-lg font-bold text-slate-950">Customer Reviews</h2>
+          <span class="text-xs font-bold text-amber-600">{{ reviews.count }} Verified</span>
+        </div>
+
+        <!-- Write a Review Form -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Leave a Review</h3>
+          <form method="POST" action="" class="space-y-3">
+            {% csrf_token %}
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Rating</label>
+              <select name="rating" class="!text-xs !py-1.5 !px-2.5 !rounded-lg !border-slate-200">
+                <option value="5">★★★★★ (5 - Masterpiece)</option>
+                <option value="4">★★★★☆ (4 - Excellent)</option>
+                <option value="3">★★★☆☆ (3 - Good)</option>
+                <option value="2">★★☆☆☆ (2 - Fair)</option>
+                <option value="1">★☆☆☆☆ (1 - Disappointing)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Headline</label>
+              <input type="text" name="headline" placeholder="e.g. Stunning craftsmanship and flawless timing" required class="!text-xs !py-1.5 !px-2.5 !rounded-lg !border-slate-200">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Review Comments</label>
+              <textarea name="comment" rows="3" placeholder="Share your experience wearing this timepiece..." required class="!text-xs !py-1.5 !px-2.5 !rounded-lg !border-slate-200"></textarea>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-slate-950 py-2 text-xs font-bold text-white hover:bg-slate-800 transition">
+              Submit Verified Review
+            </button>
+          </form>
+        </div>
+
+        <!-- Reviews List -->
+        <div class="space-y-4">
+          {% for r in reviews %}
+            <div class="rounded-xl border border-slate-100 bg-white p-4 space-y-1.5 shadow-xs">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-900">{{ r.user.first_name|default:"Collector" }}</span>
+                <span class="text-amber-500 font-bold">{% for _ in "12345"|slice:r.rating %}★{% endfor %}</span>
+              </div>
+              <h4 class="text-xs font-bold text-slate-800">{{ r.headline }}</h4>
+              <p class="text-xs text-slate-500">{{ r.comment }}</p>
+              <span class="text-[10px] text-emerald-600 font-semibold inline-block pt-1">✓ Verified Owner</span>
+            </div>
+          {% empty %}
+            <p class="text-xs text-slate-400 italic">No reviews yet for this watch. Be the first to share your thoughts!</p>
+          {% endfor %}
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Related Timepieces -->
+  {% if related_watches %}
+    <section class="mt-20 border-t border-slate-200 pt-10">
+      <h3 class="text-xl font-extrabold text-slate-950 mb-6">You May Also Admire</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for watch in related_watches %}
+          {% include "products/partials/product_card.html" with product=watch %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+</main>
+{% endblock %}
+

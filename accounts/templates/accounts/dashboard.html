@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard | Watch_Store{% endblock %}
+
+{% block content %}
+
+<section class="min-h-screen bg-slate-100 px-4 py-10 sm:px-6 lg:px-8">
+
+    <div class="mx-auto max-w-6xl">
+
+        <!-- Admin Notice Banner (If Admin Role) -->
+        {% if user.role == 'ADMIN' or user.is_staff or user.is_superuser %}
+        <div
+            class="mb-6 rounded-2xl bg-amber-400 p-4 sm:p-5 text-slate-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-center gap-3">
+                <span
+                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-amber-400 font-bold text-lg">
+                    ⚡
+                </span>
+                <div>
+                    <h3 class="font-extrabold text-sm sm:text-base">Administrator Access Granted</h3>
+                    <p class="text-xs text-slate-900 font-medium">You have full access to the TimeCraft Admin Hub,
+                        catalog inventory, orders, and dynamic permissions.</p>
+                </div>
+            </div>
+            <a href="{% url 'admin_dashboard' %}"
+                class="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-2.5 text-xs font-bold text-amber-400 hover:bg-slate-800 transition shrink-0 shadow-md">
+                <span>Open Admin Hub →</span>
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Welcome Banner -->
+        <div class="relative mb-8 overflow-hidden rounded-3xl bg-slate-950 p-7 text-white shadow-xl sm:p-10">
+
+            <div class="dashboard-glow absolute -right-16 -top-20 h-64 w-64 rounded-full bg-amber-400/30 blur-3xl">
+            </div>
+
+            <div class="dashboard-glow absolute -bottom-20 left-1/3 h-52 w-52 rounded-full bg-amber-500/10 blur-3xl">
+            </div>
+
+            <div class="relative z-10 flex flex-col justify-between gap-8 sm:flex-row sm:items-center">
+
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.3em] text-amber-400">
+                        WATCHSTORE · MY ACCOUNT
+                    </p>
+
+                    <h1 class="dashboard-heading mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+                        Welcome, {{ user.first_name|default:"Customer" }}!
+                    </h1>
+
+                    <p class="mt-3 max-w-md text-sm leading-6 text-slate-400">
+                        Your personal space to manage your account and discover timeless watches.
+                    </p>
+                </div>
+
+                <div
+                    class="dashboard-float flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+
+                    <div
+                        class="flex h-14 w-14 items-center justify-center rounded-full bg-amber-400 text-xl font-bold text-slate-950">
+                        {{ user.first_name|first|upper|default:"D" }}
+                    </div>
+
+                    <div>
+                        <p class="font-semibold text-white">
+                            {{ user.get_full_name|default:"TimeCraft Customer" }}
+                        </p>
+                        <p class="text-xs text-slate-400">Role: {{ user.role|default:"USER" }}</p>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Dynamic User Panel Navigation Bar -->
+        {% if sidebar %}
+        <div class="mb-8 rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-1">Your Permitted Panel Services
+            </p>
+            <div class="flex flex-wrap gap-2">
+                {% for item in sidebar %}
+                <a href="{{ item.url }}"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-800 hover:bg-amber-400 hover:text-slate-950 transition">
+                    <span>{{ item.name }}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Heading -->
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-slate-900">
+                Account Overview
+            </h2>
+            <p class="mt-1 text-sm text-slate-500">
+                Manage and review your account information.
+            </p>
+        </div>
+
+        <!-- Overview Cards -->
+        <div class="mb-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+            <!-- Account Status -->
+            <div
+                class="dashboard-card rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white shadow-md shadow-emerald-500/20">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-emerald-100">Account Status</p>
+                        <p class="mt-3 text-xl font-bold text-white">
+                            {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                        </p>
+                    </div>
+
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 text-white">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M9 12l2 2 4-4m5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="mt-3 text-xs text-emerald-100">Your account availability</p>
+            </div>
+
+            <!-- Email -->
+            <div
+                class="dashboard-card rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 p-6 text-white shadow-md shadow-amber-500/20">
+                <div class="flex items-center justify-between">
+                    <div class="min-w-0">
+                        <p class="text-sm font-medium text-amber-50">Email Address</p>
+                        <p class="mt-3 truncate text-lg font-bold text-white">
+                            {{ user.email }}
+                        </p>
+                    </div>
+
+                    <div
+                        class="ml-3 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="mt-3 text-xs text-amber-50">Your registered email</p>
+            </div>
+
+            <!-- Membership & Role -->
+            <div
+                class="dashboard-card rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 p-6 text-white shadow-md shadow-indigo-500/20 sm:col-span-2 lg:col-span-1">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-indigo-100">Role & Access</p>
+                        <p class="mt-3 text-xl font-bold text-white">{{ user.role|default:"User" }}</p>
+                    </div>
+
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 text-white">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M14 3.13a4 4 0 010 7.75M14 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="mt-3 text-xs text-indigo-100">{% if user.role == 'ADMIN' %}Full Administrative Powers{% else
+                    %}Client Member{% endif %}</p>
+            </div>
+
+        </div>
+
+        <!-- Personal Information -->
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+            <div class="border-b border-slate-100 px-6 py-5 sm:px-8">
+                <h2 class="text-lg font-bold text-slate-900">
+                    Personal Information
+                </h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Your registered account details.
+                </p>
+            </div>
+
+            <div class="grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
+
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">First Name</p>
+                    <p class="mt-2 font-semibold text-slate-800">
+                        {{ user.first_name|default:"Not provided" }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Last Name</p>
+                    <p class="mt-2 font-semibold text-slate-800">
+                        {{ user.last_name|default:"Not provided" }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Email Address</p>
+                    <p class="mt-2 break-all font-semibold text-slate-800">
+                        {{ user.email }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Phone Number</p>
+                    <p class="mt-2 font-semibold text-slate-800">
+                        {{ user.phone_number|default:"Not provided" }}
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+            <h2 class="text-lg font-bold text-slate-900">Quick Actions</h2>
+            <p class="mt-1 text-sm text-slate-500">
+                What would you like to do next?
+            </p>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+
+                <a href="{% url 'products:home' %}"
+                    class="inline-flex items-center justify-center rounded-xl bg-amber-400 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-amber-300">
+                    Explore Watches →
+                </a>
+
+                {% if user.role == 'ADMIN' or user.is_staff or user.is_superuser %}
+                <a href="{% url 'admin_dashboard' %}"
+                    class="inline-flex items-center justify-center rounded-xl bg-slate-950 px-6 py-3 text-sm font-bold text-amber-400 transition hover:bg-slate-800 shadow-md">
+                    Admin Hub ⚡
+                </a>
+                {% endif %}
+
+                <a href="{% url 'account_logout' %}"
+                    class="inline-flex items-center justify-center rounded-xl border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
+                    Sign Out
+                </a>
+
+            </div>
+        </div>
+
+        <p class="mt-8 text-center text-xs text-slate-400">
+            Thank you for being a part of TimeCraft.
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}

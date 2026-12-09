@@ -1,0 +1,107 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block title %}Reports | Watch Store Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl space-y-6">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-lg font-semibold text-slate-900">Reports</h1>
+      <p class="text-xs text-slate-500 mt-0.5">Sales performance, order status distribution, and top-selling watches.</p>
+    </div>
+    <a href="?export=csv" class="inline-flex items-center gap-2 rounded-lg bg-[#142334] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1c2b3b] transition">
+      Export Orders CSV
+    </a>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+      <p class="text-2xl font-bold text-slate-900">₹{{ total_revenue|floatformat:2 }}</p>
+      <p class="text-xs text-slate-500 mt-1">Gross Order Revenue</p>
+    </div>
+    <div class="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+      <p class="text-2xl font-bold text-emerald-700">₹{{ paid_revenue|floatformat:2 }}</p>
+      <p class="text-xs text-slate-500 mt-1">Paid Revenue</p>
+    </div>
+    <div class="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+      <p class="text-2xl font-bold text-slate-900">{{ delivered_orders }} / {{ total_orders }}</p>
+      <p class="text-xs text-slate-500 mt-1">Delivered Orders</p>
+    </div>
+    <div class="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+      <p class="text-2xl font-bold text-slate-900">₹{{ inventory_value|floatformat:2 }}</p>
+      <p class="text-xs text-slate-500 mt-1">Catalog Stock Value</p>
+    </div>
+  </div>
+
+  <!-- Breakdowns -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Order Status Breakdown -->
+    <div class="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+      <h2 class="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-3 mb-3">Orders by Status</h2>
+      <div class="divide-y divide-slate-100 text-xs">
+        {% for row in status_breakdown %}
+          <div class="py-2.5 flex items-center justify-between">
+            <span class="font-medium text-slate-800">{{ row.status }}</span>
+            <span class="text-slate-600">{{ row.count }} orders • ₹{{ row.revenue|floatformat:2 }}</span>
+          </div>
+        {% empty %}
+          <p class="py-4 text-slate-500 text-center">No order data available.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Payment Method Breakdown -->
+    <div class="rounded-xl bg-white border border-slate-200 p-5 shadow-2xs">
+      <h2 class="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-3 mb-3">Revenue by Payment Method</h2>
+      <div class="divide-y divide-slate-100 text-xs">
+        {% for row in payment_breakdown %}
+          <div class="py-2.5 flex items-center justify-between">
+            <span class="font-medium text-slate-800">{{ row.payment_method }}</span>
+            <span class="text-slate-600">{{ row.count }} orders • ₹{{ row.revenue|floatformat:2 }}</span>
+          </div>
+        {% empty %}
+          <p class="py-4 text-slate-500 text-center">No payment data available.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Top Selling Watches -->
+  <div class="rounded-xl bg-white border border-slate-200 overflow-hidden shadow-2xs">
+    <div class="px-5 py-3.5 border-b border-slate-200">
+      <h2 class="text-sm font-semibold text-slate-900">Top Selling Watches</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Watch</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">SKU</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider">Units Sold</th>
+            <th class="py-3 px-4 font-semibold uppercase tracking-wider text-right">Revenue</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for item in top_products %}
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium text-slate-900">{{ item.product_title_snapshot }}</td>
+              <td class="py-3 px-4 font-mono text-slate-500">{{ item.product_sku_snapshot }}</td>
+              <td class="py-3 px-4 text-slate-700 font-semibold">{{ item.units_sold }}</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-900">₹{{ item.revenue|floatformat:2 }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" class="py-6 text-center text-slate-500">No sales recorded yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

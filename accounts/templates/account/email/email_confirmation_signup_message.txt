@@ -1,0 +1,16 @@
+Hello {{ user.first_name|default:user.email }},
+
+Thank you for registering at Watch Store!
+
+Your 6-digit email verification OTP code is:
+
+{{ code }}
+
+Please enter this code in your browser window to verify your email address and complete your registration.
+This code is valid for 10 minutes.
+
+If you did not register for an account at Watch Store, please ignore this email.
+
+Best regards,
+The Watch Store Team
+

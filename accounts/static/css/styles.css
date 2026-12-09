@@ -1,0 +1,26 @@
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: white;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid #64748b;
+    outline-offset: 1px;
+}
+
+.errorlist {
+    margin-top: 0.25rem;
+    color: #dc2626;
+    font-size: 0.875rem;
+    list-style: none;
+}
